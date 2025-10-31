@@ -120,37 +120,28 @@ export function createWalkAnimation(skeleton, hipPos, markerPositions) {
     const qDownR = makeArmDownQuaternion(markerPositions, 'right_shoulder', 'right_elbow');
 
     const armSwingAngle = Math.PI / 10; // ~18 degrees, a more natural swing
-    const armAbduction = Math.PI / 18; // ~10 degrees outward to prevent clipping
 
-    // Create a base rotation to abduct (move out) the arms slightly
-    const qAbductL = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -armAbduction));
-    const qAbductR = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, armAbduction));
-
-    // The final "arms down" pose will be slightly out from the body.
-    // We apply the abduction AFTER rotating the arm down to T-Pose.
-    const qDownAbductedL = qDownL.clone().premultiply(qAbductL);
-    const qDownAbductedR = qDownR.clone().premultiply(qAbductR);
-
-    // Swing rotations should be around the local X-axis for forward/backward motion.
+    // Swing rotations are forward/backward, which corresponds to rotation around the X-axis in a standard T-pose.
     const qSwingFwd = new THREE.Quaternion().setFromEuler(new THREE.Euler(armSwingAngle, 0, 0));
     const qSwingBack = new THREE.Quaternion().setFromEuler(new THREE.Euler(-armSwingAngle, 0, 0));
 
-    // Right arm swings forward with left leg
+    // Right arm swings forward with left leg.
+    // The final rotation is: first, swing the arm, then rotate it down to the side.
     walkTracks.push(new THREE.QuaternionKeyframeTrack(`${shoulderR.name}.quaternion`, walkTimes, [
-        ...qDownAbductedR.clone().multiply(qSwingFwd).toArray(),
-        ...qDownAbductedR.toArray(),
-        ...qDownAbductedR.clone().multiply(qSwingBack).toArray(),
-        ...qDownAbductedR.toArray(),
-        ...qDownAbductedR.clone().multiply(qSwingFwd).toArray(),
+        ...qDownR.clone().premultiply(qSwingFwd).toArray(),
+        ...qDownR.toArray(),
+        ...qDownR.clone().premultiply(qSwingBack).toArray(),
+        ...qDownR.toArray(),
+        ...qDownR.clone().premultiply(qSwingFwd).toArray(),
     ], interpolation));
 
-    // Left arm swings opposite
+    // Left arm swings opposite.
     walkTracks.push(new THREE.QuaternionKeyframeTrack(`${shoulderL.name}.quaternion`, walkTimes, [
-        ...qDownAbductedL.clone().multiply(qSwingBack).toArray(),
-        ...qDownAbductedL.toArray(),
-        ...qDownAbductedL.clone().multiply(qSwingFwd).toArray(),
-        ...qDownAbductedL.toArray(),
-        ...qDownAbductedL.clone().multiply(qSwingBack).toArray(),
+        ...qDownL.clone().premultiply(qSwingBack).toArray(),
+        ...qDownL.toArray(),
+        ...qDownL.clone().premultiply(qSwingFwd).toArray(),
+        ...qDownL.toArray(),
+        ...qDownL.clone().premultiply(qSwingBack).toArray(),
     ], interpolation));
 
     // Slight elbow bends during walk
