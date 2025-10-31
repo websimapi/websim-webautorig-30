@@ -121,9 +121,10 @@ export function createWalkAnimation(skeleton, hipPos, markerPositions) {
 
     const armSwingAngle = Math.PI / 10; // ~18 degrees, a more natural swing
 
-    // Swing rotations are forward/backward, which corresponds to rotation around the X-axis in a standard T-pose.
-    const qSwingFwd = new THREE.Quaternion().setFromEuler(new THREE.Euler(armSwingAngle, 0, 0));
-    const qSwingBack = new THREE.Quaternion().setFromEuler(new THREE.Euler(-armSwingAngle, 0, 0));
+    // Swing rotations are forward/backward. For a T-pose character, this corresponds
+    // to rotation around the local Z-axis of the shoulder bone.
+    const qSwingFwd = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, armSwingAngle));
+    const qSwingBack = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -armSwingAngle));
 
     // Right arm swings forward with left leg.
     // The final rotation is: first, swing the arm, then rotate it down to the side.
